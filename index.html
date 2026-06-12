@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Meeting Muse — Beautiful Notes from Transcripts</title>
+  <!-- TailwindCSS + Google Fonts + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #f9fafc 0%, #f1f4f9 100%);
+    }
+    .card-glow {
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+    }
+    .card-glow:hover {
+      box-shadow: 0 20px 28px -12px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .notes-section {
+      border-left: 4px solid;
+      transition: all 0.2s;
+    }
+    textarea {
+      resize: vertical;
+      scrollbar-width: thin;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef2f6;
+      border-radius: 12px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 12px;
+    }
+    .btn-primary {
+      background: linear-gradient(105deg, #3b3b9b 0%, #5e5ece 100%);
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      transform: scale(0.98);
+      background: linear-gradient(105deg, #2f2f87 0%, #4b4bb3 100%);
+      box-shadow: 0 10px 18px -8px rgba(59,59,155,0.4);
+    }
+    .badge-icon {
+      background: rgba(255,255,240,0.6);
+    }
+  </style>
+</head>
+<body class="antialiased p-5 md:p-8">
+
+  <div class="max-w-7xl mx-auto">
+    <!-- Header with subtle illustration -->
+    <div class="text-center mb-8 md:mb-10">
+      <div class="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-5 py-2 shadow-sm border border-white/50 mb-4">
+        <i class="fas fa-pen-fancy text-indigo-500 text-sm"></i>
+        <span class="text-xs font-medium text-gray-600 tracking-wide">AI‑enhanced · Smart extractor</span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-800 via-purple-800 to-indigo-900 bg-clip-text text-transparent tracking-tight">meeting muse</h1>
+      <p class="text-gray-500 max-w-xl mx-auto mt-3 text-sm md:text-base">Paste any meeting transcript — get elegant, structured notes: summary, key points, action items & decisions.</p>
+    </div>
+
+    <!-- Main card : two-column grid (responsive) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- LEFT: Transcript input panel -->
+      <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-xl border border-white/40 p-5 md:p-6 card-glow">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-microphone-alt text-indigo-500 text-lg"></i>
+            <h2 class="font-semibold text-gray-800 text-lg">📄 meeting transcript</h2>
+          </div>
+          <button id="loadExampleBtn" class="text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-full transition flex items-center gap-1">
+            <i class="fas fa-file-alt text-xs"></i> sample transcript
+          </button>
+        </div>
+        <textarea id="transcriptInput" rows="14" class="w-full rounded-xl border border-gray-200 bg-white/80 p-4 text-gray-700 text-sm focus:ring-2 focus:ring-indigo-300 focus:border-transparent outline-none transition" placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;John (PM): We need to accelerate the frontend release.&#10;Sarah: I’ve already designed the new dashboard. Action: deliver final assets by Friday.&#10;Decision: we agreed to use React 18 for the rewrite.&#10;Next steps: schedule testing for next Monday."></textarea>
+        
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button id="generateBtn" class="btn-primary text-white font-medium px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+            <i class="fas fa-sparkles"></i> generate beautiful notes
+          </button>
+          <button id="clearBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2.5 rounded-xl transition flex items-center gap-2 text-sm font-medium">
+            <i class="fas fa-eraser"></i> clear
+          </button>
+        </div>
+        <p class="text-xs text-gray-400 mt-4 flex items-center gap-1"><i class="fas fa-magic text-indigo-300"></i> Smart parser extracts structure — no AI keys needed, rule‑based elegance.</p>
+      </div>
+
+      <!-- RIGHT: Beautiful notes output -->
+      <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 card-glow flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-gray-100/80">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-note-sticky text-emerald-600"></i>
+            <h2 class="font-semibold text-gray-800 text-lg">✨ refined notes</h2>
+          </div>
+          <button id="copyNotesBtn" class="text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 rounded-full px-3 py-1.5 text-xs font-medium transition flex items-center gap-1">
+            <i class="far fa-copy"></i> copy all
+          </button>
+        </div>
+        <div id="notesContainer" class="p-5 overflow-y-auto max-h-[560px] flex-1 space-y-5">
+          <!-- dynamic content will be injected -->
+          <div class="flex flex-col items-center justify-center py-12 text-center opacity-60">
+            <i class="fas fa-cloud-upload-alt text-4xl text-gray-300 mb-3"></i>
+            <p class="text-gray-400 text-sm">Paste a transcript & click generate</p>
+            <p class="text-gray-300 text-xs mt-1">beautiful notes will appear here ✨</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer class="text-center text-gray-400 text-xs mt-10 border-t border-gray-200/50 pt-6">
+      <i class="fas fa-brain"></i> smart pattern recognition • action items & decisions highlighted • clean summaries
+    </footer>
+  </div>
+
+  <script>
+    // ---------- SMART TRANSCRIPT PROCESSOR (no external API) ----------
+    // Keyword sets for scoring and detection
+    const IMPORTANT_TERMS = [
+      'goal', 'objective', 'timeline', 'deadline', 'milestone', 'launch', 'deliverable', 'budget',
+      'strategy', 'review', 'update', 'progress', 'blocker', 'risk', 'issue', 'requirement',
+      'feature', 'release', 'design', 'testing', 'marketing', 'priority', 'resource', 'allocation',
+      'completion', 'status', 'approval', 'feedback', 'proposal', 'decision', 'next step', 'plan'
+    ];
+    
+    const ACTION_PHRASES = /\b(will|need to|must|action item|to do|task|assign|responsible|deadline|deliverable|by \w+ \d+|todo|to be done|follow up|coordinate|prepare|finalize|implement|setup|schedule|organize)\b/i;
+    const ACTION_STRICT = /\b(action item|assigned to|responsible for|task:|todo:)\b/i;
+    
+    const DECISION_PHRASES = /\b(agree(d)?|decide(d)?|consensus|conclusion|we have decided|resolution|choose|selected|confirm(ed)?|commit to|we will (use|implement|adopt|move|launch)|settled|approved|agreed upon)\b/i;
+    
+    // Helper: split transcript into meaningful sentences & bullet lines
+    function splitIntoSegments(text) {
+      if (!text.trim()) return [];
+      const lines = text.split(/\r?\n/);
+      const segments = [];
+      for (let line of lines) {
+        line = line.trim();
+        if (line.length === 0) continue;
+        // bullet points or dash lists -> keep as whole item
+        if (/^[\s]*[-*•]\s+/.test(line) || /^[\s]*[0-9]+[.\)]\s/.test(line)) {
+          segments.push(line);
+        } 
+        else {
+          // split by sentence punctuation (. ! ?)
+          const sentenceMatches = line.match(/[^\.!\?]+[\.!\?]+/g);
+          if (sentenceMatches) {
+            sentenceMatches.forEach(s => segments.push(s.trim()));
+          } else if (line.length > 0) {
+            segments.push(line); // fallback
+          }
+        }
+      }
+      // additional: if no segments, fallback raw split
+      if (segments.length === 0 && text.length > 0) segments.push(text);
+      // remove duplicates (case insensitive but keep original)
+      const unique = [];
+      const map = new Map();
+      for (let seg of segments) {
+        const key = seg.toLowerCase().replace(/\s+/g, ' ');
+        if (!map.has(key)) {
+          map.set(key, seg);
+          unique.push(seg);
+        }
+      }
+      return unique;
+    }
+    
+    // score important keywords in a sentence
+    function getImportanceScore(sentence) {
+      let score = 0;
+      const lowerSent = sentence.toLowerCase();
+      for (let term of IMPORTANT_TERMS) {
+        const regex = new RegExp('\\b' + term.replace(/\s+/g, '\\s+') + '\\b', 'i');
+        if (regex.test(lowerSent)) score += 1.2;
+      }
+      // bonus for dates / numbers (actionable)
+      if (/\d{1,2}\/\d{1,2}|\d{4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d+/i.test(sentence)) score += 0.8;
+      // bonus for length: informative longer sentences (20+ words)
+      const wordCount = sentence.split(/\s+/).length;
+      if (wordCount > 12 && wordCount < 35) score += 0.5;
+      return score;
+    }
+    
+    function isActionItem(sentence) {
+      const lower = sentence.toLowerCase();
+      if (ACTION_STRICT.test(sentence)) return true;
+      // strong pattern: "john will", "sarah to", "team must"
+      if (/\b([A-Z][a-z]+|[a-z]+) (will|to|must|needs to)\b/i.test(sentence) && ACTION_PHRASES.test(sentence)) return true;
+      if (ACTION_PHRASES.test(sentence)) return true;
+      // specific: starts with "action:" or "todo:"
+      if (/^(action|todo|task):/i.test(sentence.trim())) return true;
+      return false;
+    }
+    
+    function isDecision(sentence) {
+      const lower = sentence.toLowerCase();
+      if (DECISION_PHRASES.test(sentence)) return true;
+      // pattern: "we decided", "agreed that"
+      if (/\b(we have decided|the team agreed|consensus reached|it was decided)\b/i.test(sentence)) return true;
+      return false;
+    }
+    
+    // generate extractive summary (top 3–4 meaningful sentences)
+    function generateSummary(allSentences, usedInOtherSectionsSet = new Set()) {
+      // score all sentences and pick top unique, not limited to not used but summary can overlap a bit
+      const scored = allSentences.map(sent => ({
+        text: sent,
+        score: getImportanceScore(sent) + (sent.length > 50 ? 0.3 : 0)
+      }));
+      // boost first 2 sentences (introduction) and last sentence (conclusion)
+      if (scored.length > 0) scored[0].score += 1.2;
+      if (scored.length > 1) scored[1].score += 0.7;
+      if (scored.length > 2) scored[scored.length-1].score += 0.6;
+      
+      scored.sort((a,b) => b.score - a.score);
+      const uniqueSummary = [];
+      const seen = new Set();
+      for (let item of scored) {
+        const norm = item.text.toLowerCase().replace(/\s+/g, ' ');
+        if (!seen.has(norm) && uniqueSummary.length < 4) {
+          seen.add(norm);
+          uniqueSummary.push(item.text);
+        }
+      }
+      // if empty summary, fallback to first 2 sentences or any text
+      if (uniqueSummary.length === 0 && allSentences.length) uniqueSummary.push(allSentences[0]);
+      return uniqueSummary;
+    }
+    
+    // Main processor that returns structured notes object
+    function processTranscriptToNotes(transcript) {
+      if (!transcript || transcript.trim().length === 0) {
+        return { summaryPoints: [], keyPoints: [], actionItems: [], decisions: [], rawError: true };
+      }
+      
+      const segments = splitIntoSegments(transcript);
+      if (segments.length === 0) return { summaryPoints: [], keyPoints: [], actionItems: [], decisions: [] };
+      
+      // Classification containers
+      const actionItemsSet = new Map(); // preserve original text (key: lowercased)
+      const decisionsSet = new Map();
+      const keyCandidates = []; // for non-action/non-decision important sentences
+      
+      for (let sentence of segments) {
+        if (sentence.length < 8) continue;
+        const isAction = isActionItem(sentence);
+        const isDec = isDecision(sentence);
+        const lowerKey = sentence.toLowerCase().replace(/\s+/g, ' ');
+        
+        if (isAction) {
+          if (!actionItemsSet.has(lowerKey)) actionItemsSet.set(lowerKey, sentence);
+        } 
+        else if (isDec) {
+          if (!decisionsSet.has(lowerKey)) decisionsSet.set(lowerKey, sentence);
+        }
+        else {
+          // key candidate if moderately important or has valuable content
+          const score = getImportanceScore(sentence);
+          if (score >= 1.0 || sentence.split(/\s+/).length > 8) {
+            if (!keyCandidates.some(item => item.toLowerCase().replace(/\s+/g,' ') === lowerKey)) {
+              keyCandidates.push(sentence);
+            }
+          }
+        }
+      }
+      
+      // also scan for hidden action items that might be inside long paragraphs but missed: add extra heuristic
+      for (let sentence of segments) {
+        if (sentence.length < 8) continue;
+        const lowerTrim = sentence.toLowerCase();
+        if ((lowerTrim.includes('next step') || lowerTrim.includes('to-do') || lowerTrim.includes('follow up')) && !isActionItem(sentence)) {
+          const lowerKey = sentence.toLowerCase().replace(/\s+/g, ' ');
+          if (!actionItemsSet.has(lowerKey)) actionItemsSet.set(lowerKey, sentence);
+        }
+      }
+      
+      // limit action items & decisions max 7 each
+      let actionItems = Array.from(actionItemsSet.values()).slice(0, 7);
+      let decisions = Array.from(decisionsSet.values()).slice(0, 6);
+      
+      // build key points: highest scoring from remaining candidates (exclude those that are too short, or similar to action/decision)
+      const finalKeyPoints = [];
+      const keyScored = keyCandidates.map(k => ({ text: k, score: getImportanceScore(k) }));
+      keyScored.sort((a,b) => b.score - a.score);
+      for (let kp of keyScored) {
+        if (finalKeyPoints.length >= 7) break;
+        const isDuplicateWithAction = actionItems.some(ai => ai.toLowerCase().replace(/\s+/g,' ') === kp.text.toLowerCase().replace(/\s+/g,' '));
+        const isDuplicateDecision = decisions.some(d => d.toLowerCase().replace(/\s+/g,' ') === kp.text.toLowerCase().replace(/\s+/g,' '));
+        if (!isDuplicateWithAction && !isDuplicateDecision && kp.text.trim().length > 12) {
+          finalKeyPoints.push(kp.text);
+        }
+      }
+      
+      // if keypoints still less than 2, add informative sentences from segments that are not action/decision
+      if (finalKeyPoints.length < 2) {
+        for (let seg of segments) {
+          if (finalKeyPoints.length >= 5) break;
+          if (seg.length > 20 && !isActionItem(seg) && !isDecision(seg) && !finalKeyPoints.includes(seg)) {
+            finalKeyPoints.push(seg);
+          }
+        }
+      }
+      
+      // Summary using all sentences (not limited by categories)
+      const summarySentences = generateSummary(segments);
+      
+      // smartly format summary into a coherent paragraph or bullet? display as paragraph
+      let summaryParagraph = summarySentences.join(' ') || "Key meeting insights were captured. (No major summary extracted from transcript)";
+      if (summarySentences.length === 0) summaryParagraph = "Meeting transcript processed. Review key points below.";
+      
+      // trim & clean extra spaces
+      summaryParagraph = summaryParagraph.replace(/\s+/g, ' ').trim();
+      
+      // final formatting for beautifully structured output
+      return {
+        summaryText: summaryParagraph,
+        keyPoints: finalKeyPoints.slice(0, 7),
+        actionItems: actionItems.slice(0, 8),
+        decisions: decisions.slice(0, 6),
+        rawError: false
+      };
+    }
+    
+    // ----- DOM Elements -----
+    const transcriptInput = document.getElementById('transcriptInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyNotesBtn');
+    const notesContainer = document.getElementById('notesContainer');
+    const loadExampleBtn = document.getElementById('loadExampleBtn');
+    
+    // example transcript (rich meeting content)
+    const EXAMPLE_TRANSCRIPT = `Meeting: Project Aurora – Sprint Planning (April 12, 2025)
+Attendees: Elena (PM), Marcus (Dev Lead), Zoe (Design), Liam (QA)
+
+Elena: The main goal is to finalize the MVP feature set by April 25th. We have to align the backend and frontend milestones.
+Marcus: Backend API for user auth will be ready by April 18th. I need Zoe to deliver updated UI mocks by next Monday.
+Zoe: Agreed. I’ll finalize the dashboard components and the onboarding flow by April 15th. Action item: send assets to Marcus for integration.
+Liam: QA testing timeline: we'll start smoke tests on April 20th. Decision: We decided to use Cypress for end-to-end tests.
+Elena: Great. Also we need to update the product roadmap. Action: Elena to share roadmap draft on Thursday.
+Marcus: Another blocker? The legacy database migration – must be done before launch. Action: Marcus coordinate with data team by April 19th.
+Zoe: I propose we rename the project to "Aurora Plus". Decision: after discussion the team agreed on "Aurora Next".
+Elena: Deadline: final demo to stakeholders on April 28th. Key point: budget approval received for extra cloud resources.
+Liam: Action item: Liam create test plan document by April 16th.
+Decision: All pull requests require at least 2 approvals before merging.
+Summary: Focus on delivering MVP, strong alignment on tech stack, tight deadlines.`;
+    
+    // Render beautiful notes with cards
+    function renderNotes(notesData) {
+      const { summaryText, keyPoints, actionItems, decisions } = notesData;
+      
+      if (!summaryText && keyPoints.length === 0 && actionItems.length === 0 && decisions.length === 0) {
+        notesContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-12 text-center opacity-70">
+            <i class="fas fa-file-exclamation text-4xl text-amber-300 mb-3"></i>
+            <p class="text-gray-500">No meaningful content detected. Try a longer transcript or use sample.</p>
+            <button id="tryExampleFromEmpty" class="mt-3 text-indigo-500 text-sm underline">📋 load example</button>
+          </div>
+        `;
+        const tryBtn = document.getElementById('tryExampleFromEmpty');
+        if (tryBtn) tryBtn.onclick = () => { transcriptInput.value = EXAMPLE_TRANSCRIPT; generateBtn.click(); };
+        return;
+      }
+      
+      let html = '';
+      
+      // Summary card (special)
+      html += `
+        <div class="rounded-xl bg-gradient-to-br from-indigo-50/70 to-white border-l-4 border-indigo-400 p-4 shadow-sm notes-section" style="border-left-color: #6366f1">
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fas fa-crown text-indigo-500 text-sm"></i>
+            <h3 class="font-bold text-gray-800 text-md">📌 Executive summary</h3>
+          </div>
+          <p class="text-gray-700 text-sm leading-relaxed">${escapeHtml(summaryText)}</p>
+        </div>
+      `;
+      
+      // Key Points
+      if (keyPoints.length) {
+        html += `
+          <div class="rounded-xl bg-white/70 p-4 shadow-sm border border-gray-100 notes-section" style="border-left-color: #10b981">
+            <div class="flex items-center gap-2 mb-3">
+              <i class="fas fa-lightbulb text-emerald-600"></i>
+              <h3 class="font-bold text-gray-800">🔑 Key takeaways</h3>
+            </div>
+            <ul class="space-y-2">
+              ${keyPoints.map(point => `<li class="flex gap-2 text-sm text-gray-700"><i class="fas fa-circle text-emerald-400 text-[8px] mt-1.5"></i><span>${escapeHtml(truncateText(point, 180))}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+      
+      // Action Items (most actionable)
+      if (actionItems.length) {
+        html += `
+          <div class="rounded-xl bg-white/70 p-4 shadow-sm border border-gray-100 notes-section" style="border-left-color: #f97316">
+            <div class="flex items-center gap-2 mb-3">
+              <i class="fas fa-check-double text-orange-600"></i>
+              <h3 class="font-bold text-gray-800">✅ Action items</h3>
+            </div>
+            <ul class="space-y-2">
+              ${actionItems.map(item => `<li class="flex gap-2 text-sm text-gray-800"><i class="fas fa-arrow-right text-orange-400 text-xs mt-1"></i><span>${escapeHtml(truncateText(item, 200))}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="rounded-xl bg-gray-50 p-4 border border-dashed border-gray-200">
+            <div class="flex items-center gap-2 text-gray-400 text-sm"><i class="fas fa-tasks"></i> No explicit action items detected — review transcript for next steps.</div>
+          </div>
+        `;
+      }
+      
+      // Decisions block
+      if (decisions.length) {
+        html += `
+          <div class="rounded-xl bg-white/70 p-4 shadow-sm border border-gray-100 notes-section" style="border-left-color: #8b5cf6">
+            <div class="flex items-center gap-2 mb-3">
+              <i class="fas fa-gavel text-purple-600"></i>
+              <h3 class="font-bold text-gray-800">⚖️ Decisions & agreements</h3>
+            </div>
+            <ul class="space-y-2">
+              ${decisions.map(dec => `<li class="flex gap-2 text-sm text-gray-700"><i class="fas fa-check-circle text-purple-400 text-xs mt-1"></i><span>${escapeHtml(truncateText(dec, 200))}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+      
+      // if everything empty fallback
+      notesContainer.innerHTML = html || `<div class="text-gray-400 text-center p-8">✨ refined notes will appear here ✨</div>`;
+    }
+    
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+        return c;
+      });
+    }
+    
+    function truncateText(text, maxLen) {
+      if (!text) return '';
+      if (text.length <= maxLen) return text;
+      return text.slice(0, maxLen).trim() + '…';
+    }
+    
+    function generateAndDisplay() {
+      const rawTranscript = transcriptInput.value;
+      if (!rawTranscript.trim()) {
+        notesContainer.innerHTML = `<div class="flex flex-col items-center p-8 text-amber-600 bg-amber-50 rounded-xl"><i class="fas fa-exclamation-triangle mb-2"></i> Please paste a meeting transcript first.</div>`;
+        return;
+      }
+      // subtle loading effect
+      notesContainer.innerHTML = `<div class="flex items-center justify-center py-12"><i class="fas fa-spinner fa-pulse text-indigo-400 text-2xl"></i><span class="ml-2 text-gray-500">crafting elegant notes...</span></div>`;
+      setTimeout(() => {
+        const processed = processTranscriptToNotes(rawTranscript);
+        renderNotes(processed);
+      }, 10);
+    }
+    
+    // copy all notes as formatted text
+    function copyNotesToClipboard() {
+      const notesDiv = document.getElementById('notesContainer');
+      if (!notesDiv.innerText.trim() || notesDiv.innerText.includes('crafting elegant notes') || notesDiv.innerText.includes('Paste a meeting transcript')) {
+        const tempMsg = document.createElement('div');
+        tempMsg.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-full text-xs z-50';
+        tempMsg.innerText = '✨ No notes to copy yet — generate first!';
+        document.body.appendChild(tempMsg);
+        setTimeout(() => tempMsg.remove(), 1800);
+        return;
+      }
+      // extract visible text (structured)
+      let copyText = "📝 MEETING NOTES — generated by Meeting Muse\n\n";
+      const sections = notesDiv.querySelectorAll('.notes-section, .rounded-xl');
+      sections.forEach(section => {
+        const heading = section.querySelector('h3');
+        if (heading) copyText += `${heading.innerText}\n`;
+        const items = section.querySelectorAll('li');
+        if (items.length) {
+          items.forEach(li => copyText += `• ${li.innerText.trim()}\n`);
+        } else {
+          const plainP = section.querySelector('p');
+          if (plainP && !plainP.querySelector('i')) copyText += `${plainP.innerText.trim()}\n`;
+        }
+        copyText += '\n';
+      });
+      navigator.clipboard.writeText(copyText).then(() => {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white px-5 py-2 rounded-full text-sm shadow-lg z-50 flex items-center gap-2';
+        toast.innerHTML = '<i class="fas fa-copy"></i> Notes copied!';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1800);
+      }).catch(() => alert('Could not copy.'));
+    }
+    
+    // event binding
+    generateBtn.addEventListener('click', generateAndDisplay);
+    clearBtn.addEventListener('click', () => {
+      transcriptInput.value = '';
+      notesContainer.innerHTML = `<div class="flex flex-col items-center justify-center py-12 text-center opacity-60"><i class="fas fa-cloud-upload-alt text-4xl text-gray-300 mb-3"></i><p class="text-gray-400 text-sm">Ready for new transcript ✨</p></div>`;
+    });
+    copyBtn.addEventListener('click', copyNotesToClipboard);
+    loadExampleBtn.addEventListener('click', () => {
+      transcriptInput.value = EXAMPLE_TRANSCRIPT;
+      generateAndDisplay();
+    });
+    
+    // initial example load for demonstration delight
+    setTimeout(() => {
+      if (transcriptInput.value.trim() === "") {
+        transcriptInput.value = EXAMPLE_TRANSCRIPT;
+        generateAndDisplay();
+      }
+    }, 200);
+  </script>
+</body>
+</html>
