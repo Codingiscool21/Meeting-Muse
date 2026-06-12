@@ -3,602 +3,434 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meeting Muse Pro - AI-Powered Meeting Notes</title>
+  <title>AI Meeting Notes Generator - Powered by GPT</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
     * { font-family: 'Inter', sans-serif; }
-    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-    .glass-card { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
-    .note-section { transition: all 0.3s ease; }
-    .note-section:hover { transform: translateX(5px); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade { animation: fadeIn 0.4s ease-out; }
+    body { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); min-height: 100vh; }
+    .glass-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); }
+    .loading-spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .api-input { transition: all 0.3s ease; }
+    .api-input:focus { transform: translateY(-2px); }
   </style>
 </head>
-<body class="p-6 md:p-10 min-h-screen">
+<body class="p-4 md:p-8">
   <div class="max-w-7xl mx-auto">
     
     <!-- Header -->
-    <div class="text-center mb-10">
-      <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur rounded-full px-5 py-2 mb-4">
-        <i class="fas fa-robot text-white text-sm"></i>
-        <span class="text-xs font-medium text-white tracking-wide">AI-Powered • Real Understanding</span>
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur rounded-full px-5 py-2 mb-4">
+        <i class="fas fa-microchip text-cyan-400"></i>
+        <span class="text-xs font-medium text-white">Powered by GPT-4 / Claude AI</span>
       </div>
-      <h1 class="text-5xl md:text-6xl font-bold text-white mb-3">Meeting Muse Pro</h1>
-      <p class="text-white/80 text-lg max-w-2xl mx-auto">Paste any transcript — get intelligent summaries, action items, decisions, and insights extracted automatically</p>
+      <h1 class="text-5xl md:text-6xl font-bold text-white mb-3">AI Meeting Notes</h1>
+      <p class="text-white/70 text-lg max-w-2xl mx-auto">Professional, structured meeting notes using advanced AI - just paste your transcript</p>
     </div>
 
-    <div class="grid lg:grid-cols-2 gap-8">
+    <div class="grid lg:grid-cols-2 gap-6">
       
-      <!-- Input Panel -->
-      <div class="glass-card rounded-2xl shadow-2xl p-6">
+      <!-- Left Panel -->
+      <div class="glass-card rounded-2xl p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
-            <i class="fas fa-file-alt text-purple-600 text-xl"></i>
-            <h2 class="font-bold text-gray-800 text-xl">📝 Meeting Transcript</h2>
+            <i class="fas fa-key text-yellow-400"></i>
+            <h2 class="font-semibold text-white">🔑 API Configuration</h2>
           </div>
-          <button id="loadExample" class="text-sm bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1.5 rounded-lg transition">
+          <a href="https://openrouter.io/keys" target="_blank" class="text-xs text-cyan-300 hover:text-cyan-200">
+            <i class="fas fa-external-link-alt"></i> Get free key
+          </a>
+        </div>
+        
+        <div class="bg-black/30 rounded-xl p-4 mb-6">
+          <label class="block text-sm font-medium text-white/80 mb-2">OpenRouter API Key</label>
+          <input type="password" id="apiKey" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50 focus:outline-none focus:border-cyan-400" 
+            placeholder="sk-or-v1-..." value="">
+          <p class="text-xs text-white/50 mt-2">
+            <i class="fas fa-info-circle"></i> Get free credits at openrouter.io/keys (no credit card needed)
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between mb-4 mt-6">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-file-alt text-cyan-400"></i>
+            <h2 class="font-semibold text-white">📝 Meeting Transcript</h2>
+          </div>
+          <button id="loadExample" class="text-sm bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">
             <i class="fas fa-eye"></i> Load Example
           </button>
         </div>
         
-        <textarea id="transcript" rows="16" class="w-full border-2 border-gray-200 rounded-xl p-4 text-gray-700 focus:border-purple-400 focus:outline-none transition" 
-          placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;John: We need to launch the new dashboard by Friday.&#10;Sarah: I can have the designs ready by Wednesday.&#10;Decision: We'll use React for the frontend.&#10;Action item: Mike will set up the server by Thursday."></textarea>
+        <textarea id="transcript" rows="12" class="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder-white/50 focus:outline-none focus:border-cyan-400" 
+          placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;John: We need to launch the new feature by Friday.&#10;Sarah: I can have the designs ready by tomorrow.&#10;Decision: We'll use React for the frontend.&#10;Action: Mike will set up the server."></textarea>
         
-        <div class="flex gap-3 mt-5">
-          <button id="generateBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold py-3 rounded-xl hover:shadow-lg transition transform hover:scale-[1.02]">
-            <i class="fas fa-magic mr-2"></i> Generate Intelligent Notes
-          </button>
-          <button id="clearBtn" class="px-5 bg-gray-200 hover:bg-gray-300 rounded-xl transition">
-            <i class="fas fa-eraser"></i>
-          </button>
-        </div>
+        <button id="generateBtn" class="w-full mt-5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold py-3 rounded-xl hover:shadow-lg transition transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed">
+          <i class="fas fa-magic mr-2"></i> Generate AI Notes
+        </button>
+        
+        <p class="text-xs text-white/40 text-center mt-4">
+          <i class="fas fa-shield-alt"></i> Your API key is stored locally and never shared
+        </p>
       </div>
 
-      <!-- Output Panel -->
-      <div class="glass-card rounded-2xl shadow-2xl p-6">
+      <!-- Right Panel - Output -->
+      <div class="glass-card rounded-2xl p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
-            <i class="fas fa-clipboard-list text-green-600 text-xl"></i>
-            <h2 class="font-bold text-gray-800 text-xl">✨ Structured Notes</h2>
+            <i class="fas fa-clipboard-list text-green-400"></i>
+            <h2 class="font-semibold text-white">✨ AI-Generated Notes</h2>
           </div>
-          <button id="copyNotes" class="text-sm bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1.5 rounded-lg transition">
-            <i class="fas fa-copy"></i> Copy All
-          </button>
+          <div class="flex gap-2">
+            <button id="copyNotes" class="text-sm bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+            <button id="exportMarkdown" class="text-sm bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">
+              <i class="fas fa-download"></i> MD
+            </button>
+          </div>
         </div>
         
-        <div id="notesOutput" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
-          <div class="text-center text-gray-400 py-12">
-            <i class="fas fa-brain text-5xl mb-3"></i>
-            <p>Your intelligent notes will appear here</p>
-            <p class="text-sm mt-2">The AI will extract key insights automatically</p>
+        <div id="notesOutput" class="prose prose-invert max-w-none overflow-y-auto max-h-[600px] pr-2">
+          <div class="text-center text-white/50 py-12">
+            <i class="fas fa-robot text-5xl mb-3"></i>
+            <p>Enter your API key and transcript</p>
+            <p class="text-sm mt-2">AI will generate professional meeting notes</p>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="grid md:grid-cols-3 gap-4 mt-8">
+      <div class="glass-card rounded-xl p-4 text-center">
+        <i class="fas fa-check-circle text-cyan-400 text-2xl mb-2"></i>
+        <p class="text-white text-sm">Smart Summaries</p>
+      </div>
+      <div class="glass-card rounded-xl p-4 text-center">
+        <i class="fas fa-tasks text-cyan-400 text-2xl mb-2"></i>
+        <p class="text-white text-sm">Action Items Extraction</p>
+      </div>
+      <div class="glass-card rounded-xl p-4 text-center">
+        <i class="fas fa-chart-line text-cyan-400 text-2xl mb-2"></i>
+        <p class="text-white text-sm">Sentiment & Decisions</p>
       </div>
     </div>
   </div>
 
   <script>
-    // ADVANCED TRANSCRIPT PROCESSING - Real understanding, not just styling
-    class MeetingIntelligence {
+    // AI Prompt Engineering - Professional meeting notes generation
+    const SYSTEM_PROMPT = `You are an expert meeting assistant that creates professional, structured meeting notes. Given a transcript, you MUST return ONLY valid JSON with this exact structure:
+
+{
+  "meetingTitle": "Generate descriptive title based on content",
+  "date": "Extract date or use 'Date not specified'",
+  "duration": "Estimate duration or 'Not specified'",
+  "attendees": ["List", "of", "speakers", "mentioned"],
+  "summary": "2-3 paragraph comprehensive summary of what was discussed",
+  "keyPoints": ["Array", "of", "5-7", "most important", "takeaways"],
+  "actionItems": [
+    {"task": "Clear action description", "assignee": "Person responsible", "deadline": "If mentioned, else 'TBD'"}
+  ],
+  "decisions": ["Array of decisions made during the meeting"],
+  "nextSteps": ["Array of follow-up actions"],
+  "blockers": ["Any issues or blockers mentioned", "or empty array if none"],
+  "sentiment": "Overall meeting sentiment (Positive/Negative/Neutral/Mixed)",
+  "productivityScore": "Number between 1-10"
+}
+
+IMPORTANT: 
+- Extract information directly from the transcript
+- If assignee is not clear, use "Unassigned"
+- Be specific and actionable
+- Return ONLY the JSON, no other text
+- Use empty arrays for missing data
+- Ensure all fields are present`;
+
+    async function callAI(apiKey, transcript) {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': window.location.href,
+          'X-Title': 'Meeting Notes Generator'
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-3.5-turbo', // Free tier model, also works with gpt-4
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: `Generate professional meeting notes from this transcript:\n\n${transcript}` }
+          ],
+          temperature: 0.3,
+          max_tokens: 2000
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error?.message || 'API call failed');
+      }
+
+      const data = await response.json();
+      const content = data.choices[0].message.content;
       
-      static processTranscript(text) {
-        if (!text || text.trim().length < 20) {
-          return { error: "Please provide a longer transcript (at least 20 characters)" };
+      // Parse JSON from response
+      try {
+        // Extract JSON if there's any extra text
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          return JSON.parse(jsonMatch[0]);
         }
-        
-        // Split into lines and clean
-        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-        const fullText = text;
-        
-        // Extract speaker-specific content
-        const speakers = this.extractSpeakers(lines);
-        
-        // Generate intelligent summary using extractive and abstractive techniques
-        const summary = this.generateSmartSummary(fullText, lines);
-        
-        // Extract action items with context
-        const actionItems = this.extractActionItems(fullText, lines);
-        
-        // Extract decisions with reasoning
-        const decisions = this.extractDecisions(fullText, lines);
-        
-        // Extract key points and metrics
-        const keyPoints = this.extractKeyPoints(fullText, lines);
-        
-        // Extract dates and deadlines
-        const deadlines = this.extractDeadlines(fullText);
-        
-        // Generate sentiment and meeting health score
-        const meetingHealth = this.analyzeMeetingHealth(actionItems, decisions, lines);
-        
-        // Extract next steps
-        const nextSteps = this.extractNextSteps(fullText, lines);
-        
-        return {
-          summary,
-          actionItems,
-          decisions,
-          keyPoints,
-          deadlines,
-          meetingHealth,
-          nextSteps,
-          speakers,
-          wordCount: fullText.split(/\s+/).length
-        };
-      }
-      
-      static extractSpeakers(lines) {
-        const speakerPattern = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?):/;
-        const speakers = new Set();
-        lines.forEach(line => {
-          const match = line.match(speakerPattern);
-          if (match) speakers.add(match[1]);
-        });
-        return Array.from(speakers);
-      }
-      
-      static generateSmartSummary(text, lines) {
-        // Extract important sentences based on multiple factors
-        const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 20);
-        
-        const scoredSentences = sentences.map(sentence => {
-          let score = 0;
-          const lower = sentence.toLowerCase();
-          
-          // Position importance (first and last sentences matter more)
-          const idx = sentences.indexOf(sentence);
-          if (idx === 0) score += 3;
-          if (idx === sentences.length - 1) score += 2;
-          
-          // Keyword importance
-          const importantTerms = ['goal', 'objective', 'decided', 'agreed', 'important', 'critical', 'deadline', 'milestone', 'launch'];
-          importantTerms.forEach(term => {
-            if (lower.includes(term)) score += 2;
-          });
-          
-          // Length bonus (substantive sentences)
-          if (sentence.split(/\s+/).length > 10) score += 1;
-          
-          // Contains action indicators
-          if (lower.includes('will') || lower.includes('need to') || lower.includes('must')) score += 1.5;
-          
-          return { sentence: sentence.trim() + '.', score };
-        });
-        
-        // Sort by score and take top 3-4
-        scoredSentences.sort((a, b) => b.score - a.score);
-        const topSentences = scoredSentences.slice(0, 4).map(s => s.sentence);
-        
-        if (topSentences.length === 0) return "No clear summary could be generated from this transcript.";
-        
-        // Create a coherent summary
-        let summary = topSentences.join(' ');
-        
-        // Add meeting context if detected
-        if (this.extractSpeakers(lines).length > 0) {
-          summary = `Meeting discussion involved ${this.extractSpeakers(lines).join(', ')}. ${summary}`;
-        }
-        
-        return summary;
-      }
-      
-      static extractActionItems(text, lines) {
-        const actionItems = [];
-        const actionPatterns = [
-          /(?:action|todo|task|need to|must|will|responsible for|assigned to)[:]\s*([^.!?]+)/gi,
-          /([A-Z][a-z]+)\s+(?:will|needs to|must|has to)\s+([^.!?]+)/gi,
-          /(?:next steps?|follow up|action items?)[:]\s*([^.!?]+(?:[.!?]|$))/gi,
-          /(?:please|kindly|request)\s+([^.!?]+(?:to|for)\s+[^.!?]+)/gi
-        ];
-        
-        // Search for action items in each line
-        lines.forEach(line => {
-          actionPatterns.forEach(pattern => {
-            let match;
-            while ((match = pattern.exec(line)) !== null) {
-              let action = match[0].trim();
-              if (action.length > 10 && action.length < 150) {
-                // Clean up the action item
-                action = action.replace(/^(action|todo|task):\s*/i, '');
-                action = action.charAt(0).toUpperCase() + action.slice(1);
-                if (!action.endsWith('.') && !action.endsWith('!')) action += '.';
-                actionItems.push(action);
-              }
-            }
-          });
-          
-          // Also check for bullet points or numbered lists that look like actions
-          if (line.match(/^[\s]*[-*•]\s+/) || line.match(/^[\s]*\d+[.\)]\s+/)) {
-            const potentialAction = line.replace(/^[\s]*[-*•\d.\)\s]+/, '').trim();
-            if (potentialAction.length > 15 && potentialAction.length < 150) {
-              if (potentialAction.match(/will|need|must|should|prepare|create|send|review|update|fix|implement|setup/i)) {
-                actionItems.push(potentialAction.charAt(0).toUpperCase() + potentialAction.slice(1));
-              }
-            }
-          }
-        });
-        
-        // Remove duplicates and limit
-        const unique = [...new Set(actionItems)];
-        return unique.slice(0, 8);
-      }
-      
-      static extractDecisions(text, lines) {
-        const decisions = [];
-        const decisionPatterns = [
-          /(?:decision|decided|agreed|consensus|conclusion|resolution)[:]\s*([^.!?]+)/gi,
-          /we (?:have decided|agreed|concluded|chose|selected|will use|will implement)\s+([^.!?]+)/gi,
-          /(?:the team|everyone) (?:agreed|decided|concluded)\s+(?:that|to)\s+([^.!?]+)/gi,
-          /(?:final decision|resolution)[:]\s*([^.!?]+)/gi
-        ];
-        
-        lines.forEach(line => {
-          decisionPatterns.forEach(pattern => {
-            let match;
-            while ((match = pattern.exec(line)) !== null) {
-              let decision = match[0].trim();
-              if (decision.length > 10 && decision.length < 150) {
-                decision = decision.replace(/^(decision|decided|agreed):\s*/i, '');
-                decision = decision.charAt(0).toUpperCase() + decision.slice(1);
-                if (!decision.endsWith('.') && !decision.endsWith('!')) decision += '.';
-                decisions.push(decision);
-              }
-            }
-          });
-        });
-        
-        return [...new Set(decisions)].slice(0, 6);
-      }
-      
-      static extractKeyPoints(text, lines) {
-        const keyPoints = [];
-        
-        // Look for important statements that aren't actions or decisions
-        const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 30);
-        
-        sentences.forEach(sentence => {
-          let importanceScore = 0;
-          const lower = sentence.toLowerCase();
-          
-          const importantIndicators = [
-            'important', 'critical', 'key', 'note', 'remember', 'highlight',
-            'significant', 'major', 'essential', 'priority', 'focus'
-          ];
-          
-          importantIndicators.forEach(indicator => {
-            if (lower.includes(indicator)) importanceScore += 2;
-          });
-          
-          // Check for metrics or numbers
-          if (/\d+%|\$\d+|\d+ (?:days|weeks|months)/i.test(sentence)) importanceScore += 2;
-          
-          // Check if it's not already in actions/decisions
-          if (importanceScore >= 2 && sentence.length > 20 && sentence.length < 200) {
-            keyPoints.push(sentence.trim() + '.');
-          }
-        });
-        
-        // Also look for bullet points that might be key points
-        lines.forEach(line => {
-          if ((line.match(/^[\s]*[-*•]\s+/) || line.match(/^[\s]*\d+[.\)]\s+/)) && 
-              !this.extractActionItems(line, [line]).length) {
-            const point = line.replace(/^[\s]*[-*•\d.\)\s]+/, '').trim();
-            if (point.length > 15 && point.length < 150) {
-              keyPoints.push(point.charAt(0).toUpperCase() + point.slice(1));
-            }
-          }
-        });
-        
-        return [...new Set(keyPoints)].slice(0, 6);
-      }
-      
-      static extractDeadlines(text) {
-        const deadlines = [];
-        const datePatterns = [
-          /(?:by|before|on|deadline|due date)[:\s]+([A-Z][a-z]+(?:\s+\d+)?(?:\s*,?\s*\d{4})?)/gi,
-          /(?:by|before|on)\s+(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/gi,
-          /(?:friday|monday|tuesday|wednesday|thursday|saturday|sunday)(?:\s+next)?/gi
-        ];
-        
-        datePatterns.forEach(pattern => {
-          let match;
-          while ((match = pattern.exec(text)) !== null) {
-            const deadline = match[0].trim();
-            if (deadline.length < 50) deadlines.push(deadline);
-          }
-        });
-        
-        return [...new Set(deadlines)].slice(0, 5);
-      }
-      
-      static analyzeMeetingHealth(actionItems, decisions, lines) {
-        let score = 100;
-        const issues = [];
-        
-        if (actionItems.length === 0) {
-          score -= 30;
-          issues.push("No clear action items identified");
-        }
-        
-        if (decisions.length === 0) {
-          score -= 20;
-          issues.push("No formal decisions documented");
-        }
-        
-        if (lines.length < 5) {
-          score -= 25;
-          issues.push("Meeting was very brief");
-        }
-        
-        // Check for unclear language
-        const vagueTerms = ['maybe', 'perhaps', 'might', 'could', 'possibly', 'later', 'sometime'];
-        let vagueCount = 0;
-        lines.forEach(line => {
-          vagueTerms.forEach(term => {
-            if (line.toLowerCase().includes(term)) vagueCount++;
-          });
-        });
-        
-        if (vagueCount > 3) {
-          score -= 15;
-          issues.push("Vague language detected - consider more specific commitments");
-        }
-        
-        let healthStatus = "Excellent";
-        if (score < 60) healthStatus = "Needs Improvement";
-        else if (score < 80) healthStatus = "Good";
-        
-        return {
-          score: Math.max(0, score),
-          status: healthStatus,
-          issues: issues.slice(0, 3),
-          recommendations: issues.map(i => `✓ Address: ${i.toLowerCase()}`).slice(0, 3)
-        };
-      }
-      
-      static extractNextSteps(text, lines) {
-        const nextSteps = [];
-        const nextPatterns = [
-          /(?:next steps?|moving forward|going forward|follow[- ]up)[:]\s*([^.!?]+(?:[.!?]|$))/gi,
-          /(?:after this|post meeting|subsequent actions?)[:]\s*([^.!?]+)/gi,
-          /(?:we will|let's|lets|we should)\s+(?:next|then|afterwards)\s+([^.!?]+)/gi
-        ];
-        
-        lines.forEach(line => {
-          nextPatterns.forEach(pattern => {
-            let match;
-            while ((match = pattern.exec(line)) !== null) {
-              let step = match[0].trim();
-              if (step.length > 10 && step.length < 150) {
-                step = step.charAt(0).toUpperCase() + step.slice(1);
-                nextSteps.push(step);
-              }
-            }
-          });
-        });
-        
-        return [...new Set(nextSteps)].slice(0, 4);
+        return JSON.parse(content);
+      } catch (e) {
+        console.error('Failed to parse AI response:', content);
+        throw new Error('Invalid response format from AI');
       }
     }
-    
-    // DOM Elements
-    const transcriptArea = document.getElementById('transcript');
-    const generateBtn = document.getElementById('generateBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const copyBtn = document.getElementById('copyNotes');
-    const loadExampleBtn = document.getElementById('loadExample');
-    const notesOutput = document.getElementById('notesOutput');
-    
-    const EXAMPLE = `Product Launch Meeting - April 15, 2024
 
-Sarah (PM): Our main goal is to launch the mobile app by June 1st. Critical milestone: beta testing must start by May 15th.
-
-Mike (Dev Lead): I'll have the API ready by April 30th. Action item: Complete database migration by April 25th.
-
-Decision: We agreed to use Firebase for backend services instead of AWS to save costs.
-
-Lisa (Design): The UI designs will be finalized by this Friday. Need to review with the team on Monday.
-
-Action: Sarah will coordinate with marketing for the launch campaign. Deadline: May 1st for campaign materials.
-
-Decision: The team decided to prioritize iOS development first, Android will follow 2 weeks later.
-
-Key point: Budget has been increased by 20% for Q2, allowing us to hire one more developer.
-
-Next steps: Schedule weekly sync every Tuesday at 10 AM. Setup staging environment by next Wednesday.
-
-John (QA): Critical: We need to implement automated testing before beta. Action: John will research testing frameworks by April 20th.
-
-Meeting health: Good progress, but need clearer ownership on marketing tasks.`;
-    
     function renderNotes(data) {
-      if (data.error) {
-        notesOutput.innerHTML = `<div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
-          <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i> ${data.error}
-        </div>`;
-        return;
-      }
-      
-      let html = `
-        <div class="animate-fade space-y-4">
-          <!-- Meeting Intelligence Summary -->
-          <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-5 border-l-4 border-blue-500">
-            <div class="flex items-center gap-2 mb-3">
-              <i class="fas fa-brain text-blue-600"></i>
-              <h3 class="font-bold text-gray-800">🧠 AI-Generated Summary</h3>
+      const html = `
+        <div class="space-y-4 animate-fadeIn">
+          <!-- Header -->
+          <div class="border-b border-white/20 pb-3">
+            <h2 class="text-2xl font-bold text-white">${escapeHtml(data.meetingTitle || 'Meeting Notes')}</h2>
+            <div class="flex gap-4 mt-2 text-sm text-white/60">
+              <span><i class="far fa-calendar"></i> ${escapeHtml(data.date || 'Date not specified')}</span>
+              <span><i class="far fa-clock"></i> ${escapeHtml(data.duration || 'Duration N/A')}</span>
             </div>
-            <p class="text-gray-700 leading-relaxed">${escapeHtml(data.summary)}</p>
-            <div class="mt-3 text-xs text-gray-500">📊 ${data.wordCount} words analyzed</div>
           </div>
+
+          <!-- Summary -->
+          <div class="bg-white/5 rounded-lg p-4">
+            <h3 class="font-bold text-cyan-400 mb-2"><i class="fas fa-book-open mr-2"></i>Executive Summary</h3>
+            <p class="text-white/90 leading-relaxed">${escapeHtml(data.summary || 'No summary generated')}</p>
+          </div>
+
+          <!-- Key Points -->
+          ${data.keyPoints && data.keyPoints.length > 0 ? `
+            <div>
+              <h3 class="font-bold text-green-400 mb-2"><i class="fas fa-lightbulb mr-2"></i>Key Takeaways</h3>
+              <ul class="space-y-1">
+                ${data.keyPoints.map(point => `<li class="flex gap-2 text-white/80"><i class="fas fa-chevron-right text-green-400 text-xs mt-1"></i>${escapeHtml(point)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Action Items -->
+          ${data.actionItems && data.actionItems.length > 0 ? `
+            <div>
+              <h3 class="font-bold text-orange-400 mb-2"><i class="fas fa-tasks mr-2"></i>Action Items</h3>
+              <div class="space-y-2">
+                ${data.actionItems.map(item => `
+                  <div class="bg-orange-500/10 border-l-4 border-orange-500 p-3 rounded">
+                    <div class="font-semibold text-white">${escapeHtml(item.task)}</div>
+                    <div class="text-sm text-white/60 mt-1">
+                      <i class="fas fa-user"></i> ${escapeHtml(item.assignee || 'Unassigned')}
+                      ${item.deadline && item.deadline !== 'TBD' ? ` • <i class="fas fa-calendar"></i> ${escapeHtml(item.deadline)}` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Decisions -->
+          ${data.decisions && data.decisions.length > 0 ? `
+            <div>
+              <h3 class="font-bold text-purple-400 mb-2"><i class="fas fa-gavel mr-2"></i>Decisions Made</h3>
+              <ul class="space-y-1">
+                ${data.decisions.map(decision => `<li class="flex gap-2 text-white/80"><i class="fas fa-check-circle text-purple-400 text-xs mt-1"></i>${escapeHtml(decision)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Next Steps -->
+          ${data.nextSteps && data.nextSteps.length > 0 ? `
+            <div>
+              <h3 class="font-bold text-blue-400 mb-2"><i class="fas fa-forward mr-2"></i>Next Steps</h3>
+              <ul class="space-y-1">
+                ${data.nextSteps.map(step => `<li class="flex gap-2 text-white/80"><i class="fas fa-arrow-right text-blue-400 text-xs mt-1"></i>${escapeHtml(step)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Blockers -->
+          ${data.blockers && data.blockers.length > 0 ? `
+            <div class="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+              <h3 class="font-bold text-red-400 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>Blockers & Risks</h3>
+              <ul class="space-y-1">
+                ${data.blockers.map(blocker => `<li class="flex gap-2 text-white/80"><i class="fas fa-times-circle text-red-400 text-xs mt-1"></i>${escapeHtml(blocker)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Metrics -->
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="bg-white/5 rounded-lg p-3 text-center">
+              <div class="text-2xl font-bold ${data.productivityScore >= 7 ? 'text-green-400' : data.productivityScore >= 4 ? 'text-yellow-400' : 'text-red-400'}">
+                ${data.productivityScore || '?'}/10
+              </div>
+              <div class="text-xs text-white/60">Productivity Score</div>
+            </div>
+            <div class="bg-white/5 rounded-lg p-3 text-center">
+              <div class="text-lg font-semibold text-white">${escapeHtml(data.sentiment || 'Unknown')}</div>
+              <div class="text-xs text-white/60">Meeting Sentiment</div>
+            </div>
+          </div>
+
+          <!-- Attendees -->
+          ${data.attendees && data.attendees.length > 0 ? `
+            <div class="text-sm text-white/60 pt-2">
+              <i class="fas fa-users mr-1"></i> Attendees: ${data.attendees.map(a => escapeHtml(a)).join(', ')}
+            </div>
+          ` : ''}
+        </div>
       `;
       
-      // Meeting Health Score
-      if (data.meetingHealth) {
-        const health = data.meetingHealth;
-        const scoreColor = health.score >= 80 ? 'text-green-600' : health.score >= 60 ? 'text-yellow-600' : 'text-red-600';
-        html += `
-          <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <i class="fas fa-heartbeat text-pink-500"></i>
-                <h3 class="font-bold text-gray-800">Meeting Health Score</h3>
-              </div>
-              <span class="text-2xl font-bold ${scoreColor}">${health.score}</span>
-            </div>
-            <div class="text-sm text-gray-600">Status: <span class="font-semibold">${health.status}</span></div>
-            ${health.issues.length > 0 ? `<div class="mt-2 text-xs text-gray-500"><i class="fas fa-info-circle"></i> ${health.issues[0]}</div>` : ''}
-          </div>
-        `;
-      }
-      
-      // Action Items (prioritized)
-      if (data.actionItems.length > 0) {
-        html += `
-          <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-orange-400">
-            <div class="flex items-center gap-2 mb-3">
-              <i class="fas fa-tasks text-orange-600"></i>
-              <h3 class="font-bold text-gray-800">✅ Action Items (${data.actionItems.length})</h3>
-            </div>
-            <ul class="space-y-2">
-              ${data.actionItems.map((item, i) => `<li class="flex gap-2 text-sm"><span class="text-orange-500 font-bold">${i+1}.</span> <span class="text-gray-700">${escapeHtml(item)}</span></li>`).join('')}
-            </ul>
-          </div>
-        `;
-      }
-      
-      // Decisions
-      if (data.decisions.length > 0) {
-        html += `
-          <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-purple-400">
-            <div class="flex items-center gap-2 mb-3">
-              <i class="fas fa-gavel text-purple-600"></i>
-              <h3 class="font-bold text-gray-800">⚖️ Key Decisions (${data.decisions.length})</h3>
-            </div>
-            <ul class="space-y-2">
-              ${data.decisions.map(dec => `<li class="flex gap-2 text-sm"><i class="fas fa-check-circle text-purple-400 mt-0.5"></i> <span class="text-gray-700">${escapeHtml(dec)}</span></li>`).join('')}
-            </ul>
-          </div>
-        `;
-      }
-      
-      // Key Points
-      if (data.keyPoints.length > 0) {
-        html += `
-          <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-green-400">
-            <div class="flex items-center gap-2 mb-3">
-              <i class="fas fa-lightbulb text-green-600"></i>
-              <h3 class="font-bold text-gray-800">💡 Key Takeaways</h3>
-            </div>
-            <ul class="space-y-2">
-              ${data.keyPoints.map(point => `<li class="flex gap-2 text-sm"><i class="fas fa-chevron-right text-green-500 text-xs mt-1"></i> <span class="text-gray-700">${escapeHtml(point)}</span></li>`).join('')}
-            </ul>
-          </div>
-        `;
-      }
-      
-      // Deadlines
-      if (data.deadlines.length > 0) {
-        html += `
-          <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-red-400">
-            <div class="flex items-center gap-2 mb-3">
-              <i class="fas fa-calendar-alt text-red-600"></i>
-              <h3 class="font-bold text-gray-800">⏰ Deadlines & Dates</h3>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${data.deadlines.map(deadline => `<span class="bg-red-50 text-red-700 px-3 py-1 rounded-full text-xs font-medium">${escapeHtml(deadline)}</span>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-      
-      // Speakers
-      if (data.speakers.length > 0) {
-        html += `
-          <div class="bg-gray-50 rounded-xl p-4">
-            <div class="flex items-center gap-2 mb-2">
-              <i class="fas fa-users text-gray-600"></i>
-              <h3 class="font-semibold text-gray-700 text-sm">Participants</h3>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${data.speakers.map(speaker => `<span class="bg-gray-200 text-gray-700 px-2 py-1 rounded-md text-xs">${escapeHtml(speaker)}</span>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-      
-      notesOutput.innerHTML = html;
+      document.getElementById('notesOutput').innerHTML = html;
     }
-    
+
     function escapeHtml(str) {
       if (!str) return '';
-      return str.replace(/[&<>]/g, function(m) {
+      return String(str).replace(/[&<>]/g, function(m) {
         if (m === '&') return '&amp;';
         if (m === '<') return '&lt;';
         if (m === '>') return '&gt;';
         return m;
+      }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+        return c;
       });
     }
-    
-    function generateNotes() {
-      const transcript = transcriptArea.value;
-      if (!transcript.trim()) {
-        notesOutput.innerHTML = `<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
-          <i class="fas fa-exclamation-triangle text-yellow-600"></i> Please paste a meeting transcript first.
-        </div>`;
+
+    function showError(message) {
+      document.getElementById('notesOutput').innerHTML = `
+        <div class="bg-red-500/20 border border-red-500 rounded-lg p-4 text-white">
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          <strong>Error:</strong> ${escapeHtml(message)}
+          <div class="text-sm mt-2 text-white/70">💡 Tip: Make sure you have a valid OpenRouter API key with credits</div>
+        </div>
+      `;
+    }
+
+    function showLoading() {
+      document.getElementById('notesOutput').innerHTML = `
+        <div class="text-center py-12">
+          <div class="loading-spinner inline-block w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full"></div>
+          <p class="text-white/70 mt-4">AI is analyzing your meeting transcript...</p>
+          <p class="text-white/50 text-sm mt-2">This takes about 5-10 seconds</p>
+        </div>
+      `;
+    }
+
+    async function generateNotes() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const transcript = document.getElementById('transcript').value.trim();
+      
+      if (!apiKey) {
+        showError('Please enter your OpenRouter API key. Get one for free at openrouter.io/keys');
         return;
       }
       
-      // Show loading
-      notesOutput.innerHTML = `<div class="text-center py-8"><i class="fas fa-spinner fa-pulse text-3xl text-purple-600"></i><p class="mt-2 text-gray-600">Analyzing transcript...</p></div>`;
+      if (!transcript) {
+        showError('Please paste a meeting transcript first');
+        return;
+      }
       
-      // Simulate processing (real processing happens synchronously)
-      setTimeout(() => {
-        const result = MeetingIntelligence.processTranscript(transcript);
+      if (transcript.length < 50) {
+        showError('Transcript is too short. Please provide at least 50 characters for meaningful analysis');
+        return;
+      }
+      
+      showLoading();
+      
+      try {
+        const result = await callAI(apiKey, transcript);
         renderNotes(result);
-      }, 100);
+        
+        // Save API key to localStorage
+        localStorage.setItem('openrouter_key', apiKey);
+      } catch (error) {
+        console.error('Generation error:', error);
+        showError(error.message || 'Failed to generate notes. Check your API key and try again.');
+      }
     }
     
-    function copyToClipboard() {
-      const notesText = notesOutput.innerText;
-      if (!notesText || notesText.includes('Analyzing transcript') || notesText.includes('Please paste')) {
+    function copyNotes() {
+      const notesContent = document.getElementById('notesOutput').innerText;
+      if (!notesContent || notesContent.includes('AI is analyzing')) {
         alert('Generate notes first before copying!');
         return;
       }
       
-      navigator.clipboard.writeText(notesText).then(() => {
+      navigator.clipboard.writeText(notesContent).then(() => {
         const toast = document.createElement('div');
         toast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-5 py-2 rounded-full shadow-lg z-50';
-        toast.innerHTML = '<i class="fas fa-check mr-2"></i>Notes copied!';
+        toast.innerHTML = '<i class="fas fa-check mr-2"></i>Notes copied to clipboard!';
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 2000);
       });
     }
     
-    // Event listeners
-    generateBtn.addEventListener('click', generateNotes);
-    clearBtn.addEventListener('click', () => {
-      transcriptArea.value = '';
-      notesOutput.innerHTML = `<div class="text-center text-gray-400 py-12">
-        <i class="fas fa-brain text-5xl mb-3"></i>
-        <p>Your intelligent notes will appear here</p>
-      </div>`;
-    });
-    copyBtn.addEventListener('click', copyToClipboard);
-    loadExampleBtn.addEventListener('click', () => {
-      transcriptArea.value = EXAMPLE;
-      generateNotes();
-    });
-    
-    // Auto-generate on page load with example
-    setTimeout(() => {
-      if (!transcriptArea.value) {
-        transcriptArea.value = EXAMPLE;
-        generateNotes();
+    function exportMarkdown() {
+      const notesHtml = document.getElementById('notesOutput').innerHTML;
+      if (!notesHtml || notesHtml.includes('AI is analyzing')) {
+        alert('Generate notes first!');
+        return;
       }
-    }, 500);
+      
+      // Simple conversion to markdown
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = notesHtml;
+      const text = tempDiv.innerText;
+      
+      const blob = new Blob([text], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `meeting-notes-${new Date().toISOString().slice(0,19)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const EXAMPLE_TRANSCRIPT = `Product Roadmap Review - December 10, 2024
+
+Sarah (Product Manager): We need to finalize Q1 2025 features by next Friday. The mobile app redesign is our top priority.
+
+John (Tech Lead): I can have the API ready for the new features by January 15th. Need clarification on the authentication requirements though.
+
+Decision: We'll migrate from Firebase to Supabase for better cost control and flexibility.
+
+Action item: Mike will create a migration plan by end of this week and share with the team.
+
+Lisa (Design): User testing showed that the new dashboard needs simplification. Users are confused by the analytics section.
+
+Key point: We should reduce dashboard metrics from 12 to the top 5 most important ones.
+
+Next steps: Schedule a workshop for Monday to map out the simplified dashboard layout.
+
+Blockers: The legal team hasn't approved the new data retention policy yet - could delay launch by 2 weeks.
+
+Sarah: Let's aim for beta release on February 1st, with full launch on March 15th.
+
+Decision: The team agreed to postpone the AI feature to Q2 to focus on core improvements.
+
+Action: Sarah will present the updated roadmap to stakeholders on Wednesday.`;
+
+    // Load saved API key
+    const savedKey = localStorage.getItem('openrouter_key');
+    if (savedKey) {
+      document.getElementById('apiKey').value = savedKey;
+    }
+    
+    // Event listeners
+    document.getElementById('generateBtn').addEventListener('click', generateNotes);
+    document.getElementById('copyNotes').addEventListener('click', copyNotes);
+    document.getElementById('exportMarkdown').addEventListener('click', exportMarkdown);
+    document.getElementById('loadExample').addEventListener('click', () => {
+      document.getElementById('transcript').value = EXAMPLE_TRANSCRIPT;
+    });
   </script>
 </body>
 </html>
